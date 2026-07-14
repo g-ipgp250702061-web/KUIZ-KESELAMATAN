@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boss Level: Raja Pantun - Pantun Kingdom</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        .battle-container {
+            max-width: 750px;
+            margin: 20px auto;
+        }
+        .arena-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #e0a96d;
+            border: 4px solid var(--dark);
+            padding: 15px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+        .character {
+            text-align: center;
+            width: 45%;
+        }
+        .char-emoji { font-size: 4rem; }
+        .hp-bar {
+            background: #e9ecef;
+            border: 2px solid var(--dark);
+            height: 15px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        .hp-fill {
+            background: var(--danger);
+            height: 100%;
+            width: 100%;
+            transition: width 0.4s ease;
+        }
+        .versus {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.8rem;
+            color: #fff;
+            text-shadow: 2px 2px var(--dark);
+        }
+        .dialogue-box {
+            background: #fff3cd;
+            border: 3px solid #ffc107;
+            padding: 15px;
+            border-radius: 15px;
+            font-style: italic;
+            margin-bottom: 20px;
+            font-size: 1.15rem;
+            min-height: 50px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="screen battle-container">
+        <!-- Bar Status -->
+        <div class="status-bar shadow-sm">
+            <div><a href="index.html" class="btn btn-sm btn-danger" style="text-decoration:none; box-shadow:none; border-radius:8px;">⬅ Peta</a></div>
+            <div style="font-weight: bold; font-size: 1.1rem;">Pusingan: <span id="round-num">1</span>/3</div>
+            <div style="font-weight: bold; font-size: 1.1rem;">🪙 <span id="battle-coins">0</span></div>
+        </div>
+
+        <!-- Kad Arena Utama -->
+        <div class="card shadow-lg animate-pop">
+            <h2 style="margin-top: 0; color: #d90429; font-family:'Fredoka One', cursive;">⚔️ Pertarungan Raja Pantun ⚔️</h2>
+            
+            <!-- Visual Arena Pemain vs Boss -->
+            <div class="arena-box">
+                <div class="character">
+                    <div id="player-char-emoji" class="char-emoji">🦸‍♂️</div>
+                    <strong id="player-char-name">Wira</strong>
+                    <div class="hp-bar"><div id="player-hp" class="hp-fill" style="background:var(--success);"></div></div>
+                </div>
+                <div class="versus">VS</div>
+                <div class="character">
+                    <div class="char-emoji">👑</div>
+                    <strong>Raja Pantun</strong>
+                    <div class="hp-bar"><div id="boss-hp" class="hp-fill"></div></div>
+                </div>
+            </div>
+
+            <!-- Kotak Dialog / Soalan Pantun -->
+            <div id="battle-dialogue" class="dialogue-box">
+                Raja Pantun sedang bersedia melontarkan kuplet pertamanya...
+            </div>
+
+            <!-- Bekas Butang Pilihan Jawapan -->
+            <div id="battle-options" style="display: grid; grid-template-columns: 1fr; gap: 10px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Data Soalan Kemuncak Boss Level
+        const battleRounds = [
+            {
+                bossTalk: "Raja Pantun melafazkan:\n\n\"Hendak belayar ke Teluk Betung,\nSambil membawa sekeranjang garam;\n__________, //\nBudi yang baik dikenang juga.\"",
+                options: [
+                    "Hancur badan dikandung tanah",
+                    "Kalau ada umur yang panjang",
+                    "Jangan suka membuang masa",
+                    "Mari bersama kita ke sekolah"
+                ],
+                correct: 0,
+                damage: "boss"
+            },
+            {
+                bossTalk: "Raja Pantun mencabar:\n\n\"Pisang emas dibawa belayar,\nMasak sebiji di atas peti;\nHutang emas boleh dibayar,\nHutang budak dibawa mati.\"\n\nAdakah intonasi pantun di atas sudah betul?",
+                options: [
+                    "Salah! Sepatutnya 'Hutang budi', bukan 'Hutang budak'.",
+                    "Betul! Bunyinya sangat tepat."
+                ],
+                correct: 0,
+                damage: "boss"
+            },
+            {
+                bossTalk: "Soalan Terakhir Raja Pantun:\n\nApakah pengajaran utama daripada pantun warisan yang menekankan amalan 'hormat-menghormati'?",
+                options: [
+                    "Kita akan disayangi dan mempunyai ramai sahabat.",
+                    "Kita akan mendapat hadiah wang ringgit yang banyak.",
+                    "Kita boleh menjadi ketua kampung yang hebat.",
+                    "Kita tidak perlu mendengar kata orang lain."
+                ],
+                correct: 0,
+                damage: "boss"
+            }
+        ];
+
+        let currentRound = 0;
+        let bossHP = 100;
+        let playerHP = 100;
+        let earnedCoins = 0;
+        let globalPlayerData = {};
+
+        const savedData = localStorage.getItem("pantunKingdomData");
+        if (savedData) {
+            globalPlayerData = JSON.parse(savedData);
+            document.getElementById("player-char-name").innerText = globalPlayerData.name;
+            document.getElementById("player-char-emoji").innerText = globalPlayerData.avatar;
+        } else {
+            window.location.href = "index.html";
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadRound();
+        });
+
+        function loadRound() {
+            if (currentRound >= battleRounds.length) {
+                winBattle();
+                return;
+            }
+
+            document.getElementById("round-num").innerText = currentRound + 1;
+            const roundData = battleRounds[currentRound];
+            document.getElementById("battle-dialogue").innerText = roundData.bossTalk;
+
+            const optionsContainer = document.getElementById("battle-options");
+            optionsContainer.innerHTML = "";
+
+            roundData.options.forEach((opt, index) => {
+                const btn = document.createElement("button");
+                btn.className = "btn";
+                btn.style.textAlign = "left";
+                btn.style.background = "white";
+                btn.innerText = `${index + 1}. ${opt}`;
+                btn.addEventListener("click", () => handleAnswer(index));
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selectedIndex) {
+            const roundData = battleRounds[currentRound];
+            
+            if (selectedIndex === roundData.correct) {
+                alert("⚔️ Tepat sekali bidasan pantun anda! Raja Pantun tercedera!");
+                bossHP -= 34; // Tolak HP Boss
+                if (bossHP < 0) bossHP = 0;
+                document.getElementById("boss-hp").style.width = `${bossHP}%`;
+                earnedCoins += 30;
+                document.getElementById("battle-coins").innerText = earnedCoins;
+            } else {
+                alert("💥 Aduh! Jawapan anda kurang tepat. Raja Pantun menyerang anda!");
+                playerHP -= 34; // Tolak HP Pemain
+                if (playerHP < 0) playerHP = 0;
+                document.getElementById("player-hp").style.width = `${playerHP}%`;
+            }
+
+            if (playerHP <= 0) {
+                setTimeout(() => {
+                    alert("💀 Alamak, anda telah kehabisan tenaga! Sila ulang kaji maksud pantun dan cuba lagi.");
+                    window.location.href = "index.html";
+                }, 500);
+                return;
+            }
+
+            currentRound++;
+            setTimeout(loadRound, 800);
+        }
+
+        function winBattle() {
+            globalPlayerData.coins += earnedCoins;
+            globalPlayerData.xp += 100; // Bonus XP besar kerana kalahkan boss
+            localStorage.setItem("pantunKingdomData", JSON.stringify(globalPlayerData));
+
+            const container = document.querySelector(".card");
+            container.innerHTML = `
+                <h2 style="font-family:'Fredoka One', cursive; color:var(--warning); text-shadow: 2px 2px var(--dark);">👑 TAHNIAH RAJA PANTUN BAHARU! 👑</h2>
+                <p>Luar biasa! Anda berjaya menewaskan Raja Pantun dan membuktikan penguasaan lafaz serta maksud pantun anda adalah yang terbaik di kerajaan ini!</p>
+                <div style="font-size:1.5rem; margin:20px 0; font-weight:bold; color:var(--success);">
+                    🪙 +${earnedCoins} Syiling <br>
+                    ⭐ +100 XP (Bonus Legenda)
+                </div>
+                <button onclick="window.location.href='index.html'" class="btn btn-primary" style="background:var(--success); color:white;">Kembali ke Peta 🗺️</button>
+            `;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+/* ==========================================
+   1. PENETAPAN WARNA & ASAS (RESET & THEME)
+   ========================================== */
+:root {
+    --primary: #4cc9f0;
+    --secondary: #4895ef;
+    --success: #2ec4b6;
+    --danger: #ff006e;
+    --warning: #ffbe0b;
+    --dark: #202040;
+    --light: #f8f9fa;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Nunito', sans-serif;
+    margin: 0;
+    padding: 0;
+    color: var(--dark);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* ==========================================
+   2. SISTEM VIDEO BACKGROUND (DIKUNCI DI BAWAH)
+   ========================================== */
+.background-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -9999 !important; /* Paksa duduk di lapisan paling bawah */
+    overflow: hidden;
+    pointer-events: none; /* Klik tembus ke menu game */
+}
+
+#bg-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Video dipotong pintar mengikut saiz skrin */
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+/* ==========================================
+   3. KAWALAN PAPARAN SKRIN (SCREEN FLOATING)
+   ========================================== */
+.screen {
+    position: relative;
+    z-index: 10 !important; /* Paksa timbul di atas video */
+    width: 100%;
+    max-width: 600px;
+    padding: 20px;
+    margin: auto;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* ==========================================
+   4. REKA BENTUK KAD & ELEMEN INTERAKTIF
+   ========================================== */
+.card {
+    background: rgba(255, 255, 255, 0.93); /* Putih lutsinar premium */
+    border-radius: 24px;
+    padding: 30px;
+    text-align: center;
+    border: 4px solid var(--dark);
+    box-shadow: 0px 10px 0px var(--dark); /* Kesan 3D Game Pop-Art */
+    backdrop-filter: blur(10px); /* Kesan kaca kabur */
+}
+
+.status-bar {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 16px;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    border: 3px solid var(--dark);
+    box-shadow: 0px 6px 0px var(--dark);
+}
+
+/* ==========================================
+   5. PETA GRID BUTANG PERMAINAN (MAP)
+   ========================================== */
+#main-map {
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 24px;
+    padding: 25px;
+    border: 4px solid var(--dark);
+    box-shadow: 0px 10px 0px var(--dark);
+    backdrop-filter: blur(8px);
+}
+
+.map-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.map-node {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    background: white;
+    border: 3px solid var(--dark);
+    border-radius: 16px;
+    text-decoration: none;
+    color: var(--dark);
+    box-shadow: 0px 5px 0px var(--dark);
+    transition: all 0.2s ease;
+}
+
+.map-node:active {
+    transform: translateY(4px);
+    box-shadow: 0px 1px 0px var(--dark);
+}
+
+.node-icon {
+    font-size: 2rem;
+    background: rgba(0,0,0,0.05);
+    padding: 10px;
+    border-radius: 12px;
+}
+
+.map-node h3 {
+    margin: 0;
+    flex-grow: 1;
+    font-size: 1.1rem;
+    text-align: left;
+}
+
+.node-status {
+    font-size: 0.85rem;
+    font-weight: bold;
+    padding: 5px 10px;
+    background: #e2e8f0;
+    border-radius: 8px;
+}
+
+/* Warna-warni Unik Setiap Node */
+#node-quiz { background: #fffae6; }
+#node-susun { background: #e6f7ff; }
+#node-karaoke { background: #e8f5e9; }
+#node-escape { background: #fae8ff; }
+#node-battle { background: #ffebee; }
+
+/* ==========================================
+   6. UTILITI LAIN (BUTANG & AVATAR)
+   ========================================== */
+.btn {
+    font-family: 'Fredoka One', cursive;
+    padding: 12px 24px;
+    border: 3px solid var(--dark);
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0px 5px 0px var(--dark);
+    transition: all 0.1s ease;
+}
+
+.btn:active {
+    transform: translateY(3px);
+    box-shadow: 0px 2px 0px var(--dark);
+}
+
+.btn-primary { background: var(--warning); color: var(--dark); }
+.btn-danger { background: var(--danger); color: white; }
+
+.avatar-selector {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.avatar-option {
+    background: white;
+    border: 3px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 10px;
+    cursor: pointer;
+    font-size: 1.5rem;
+    transition: all 0.2s;
+}
+
+.avatar-option.selected {
+    border-color: var(--danger);
+    background: #ffe4e6;
+    transform: scale(1.05);
+}
+
+/* Animasi */
+.animate-pop {
+    animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popIn {
+    0% { transform: scale(0.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}

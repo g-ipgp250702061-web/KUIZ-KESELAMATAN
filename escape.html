@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escape Room - Pantun Kingdom</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        .escape-container {
+            max-width: 650px;
+            margin: 20px auto;
+        }
+        .room-visual {
+            background: #343a40;
+            color: #ffffff;
+            padding: 20px;
+            border-radius: 16px;
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            border: 4px solid var(--dark);
+        }
+        .clue-box {
+            background: #e0f7fa;
+            border: 2px solid #00acc1;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .lock-input {
+            font-size: 1.5rem;
+            padding: 10px;
+            width: 80%;
+            text-align: center;
+            border: 3px solid var(--dark);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="screen escape-container">
+        <!-- Bar Status -->
+        <div class="status-bar shadow-sm">
+            <div><a href="index.html" class="btn btn-sm btn-danger" style="text-decoration:none; box-shadow:none; border-radius:8px;">⬅ Peta</a></div>
+            <div style="font-weight: bold; font-size: 1.1rem;">Pintu: <span id="door-number">1</span>/2</div>
+            <div style="font-weight: bold; font-size: 1.1rem;">🪙 <span id="escape-coins">0</span></div>
+        </div>
+
+        <!-- Kad Utama -->
+        <div class="card shadow-lg animate-pop">
+            <h3 style="margin-top: 0; color: #1d3557;">🚪 Escape Room: Istana Hilang</h3>
+            <p>Anda terperangkap! Selesaikan teka-teki pantun untuk mencari kata laluan kunci pintu.</p>
+
+            <div id="room-icon" class="room-visual">🔒</div>
+
+            <!-- Kotak Petunjuk Pantun -->
+            <div id="clue-display" class="clue-box">
+                Petunjuk Pintu 1:<br>
+                "Kain songket dalam peti,<br>
+                Pakaian raja indah berseri;<br>
+                Kalau anak menghormati mati,<br>
+                Apakah nilai yang kita cari?"
+            </div>
+
+            <p style="font-weight: bold; margin-bottom: 5px;">Masukkan KATA KUNCI JAWAPAN (1 Perkataan):</p>
+            <input type="text" id="passcode-input" class="lock-input" placeholder="Taip jawapan di sini...">
+
+            <button id="btn-unlock" class="btn btn-primary" style="width: 100%; background: var(--warning);">Cuba Buka Pintu 🔑</button>
+        </div>
+    </div>
+
+    <script>
+        // Data teka-teki bilik berunsurkan kefahaman maksud/nilai pantun
+        const riddles = [
+            {
+                clue: "Petunjuk Pintu 1:\n\n\"Kain songket dalam peti,\nPakaian raja indah berseri;\nJika selalu menghormati ummati,\nApakah nilai murni yang kita cari?\"",
+                answer: "HORMAT",
+                hint: "Nilai moral yang ada pada baris ketiga."
+            },
+            {
+                clue: "Petunjuk Pintu 2 (Pintu Keluar):\n\n\"Berburu ke padang datar,\nDapat rusa belang kaki;\nBerguru kepalang ajar,\nBagai bunga kembang tak jadi.\"\n\nApakah maksud yang ingin disampaikan? Sifat orang yang malas _______?",
+                answer: "BELAJAR",
+                hint: "Merujuk kepada orang yang menuntut ilmu secara separuh jalan."
+            }
+        ];
+
+        let currentRiddleIndex = 0;
+        let earnedCoins = 0;
+        let earnedXP = 0;
+        let globalPlayerData = {};
+
+        const savedData = localStorage.getItem("pantunKingdomData");
+        if (savedData) {
+            globalPlayerData = JSON.parse(savedData);
+        } else {
+            window.location.href = "index.html";
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadRiddle();
+            document.getElementById("btn-unlock").addEventListener("click", checkPasscode);
+        });
+
+        function loadRiddle() {
+            document.getElementById("door-number").innerText = currentRiddleIndex + 1;
+            document.getElementById("clue-display").innerText = riddles[currentRiddleIndex].clue;
+            document.getElementById("passcode-input").value = "";
+            document.getElementById("room-icon").innerText = "🔒";
+        }
+
+        function checkPasscode() {
+            const inputVal = document.getElementById("passcode-input").value.trim().toUpperCase();
+            const correctAnswer = riddles[currentRiddleIndex].answer;
+
+            if (inputVal === "") {
+                alert("Sila taip kata kunci jawapan dahulu!");
+                return;
+            }
+
+            if (inputVal === correctAnswer) {
+                document.getElementById("room-icon").innerText = "🔓";
+                earnedCoins += 25;
+                earnedXP += 30;
+                document.getElementById("escape-coins").innerText = earnedCoins;
+
+                setTimeout(() => {
+                    alert("🔓 Klik! Pintu berjaya dibuka!");
+                    currentRiddleIndex++;
+                    if (currentRiddleIndex < riddles.length) {
+                        loadRiddle();
+                    } else {
+                        finishEscape();
+                    }
+                }, 600);
+            } else {
+                alert(`❌ Alamak, kunci salah! Petunjuk: ${riddles[currentRiddleIndex].hint}`);
+            }
+        }
+
+        function finishEscape() {
+            globalPlayerData.coins += earnedCoins;
+            globalPlayerData.xp += earnedXP;
+            localStorage.setItem("pantunKingdomData", JSON.stringify(globalPlayerData));
+
+            const container = document.querySelector(".card");
+            container.innerHTML = `
+                <h2 style="font-family:'Fredoka One', cursive; color:var(--success);">🏆 Anda Berjaya Lepas! 🏆</h2>
+                <p>Hebat sekali! Ketajaman minda anda memahami maksud pantun berjaya menyelamatkan anda dari Istana Hilang.</p>
+                <div style="font-size:1.5rem; margin:20px 0; font-weight:bold;">
+                    🪙 +${earnedCoins} Syiling <br>
+                    ⭐ +${earnedXP} XP
+                </div>
+                <button onclick="window.location.href='index.html'" class="btn btn-primary">Kembali ke Peta 🗺️</button>
+            `;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pantun Kingdom - Belajar Pantun Tahun 3</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Font Ceria Kanak-Kanak -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- 🎥 VIDEO BACKGROUND (Diletakkan paling atas secara selamat) -->
+    <div class="background-container">
+        <video autoplay loop muted playsinline id="bg-video">
+            <source src="background.mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 1: PILIHAN AVATAR & NAMA (MULA PERMAINAN)          -->
+    <!-- ========================================================= -->
+    <div id="start-screen" class="screen">
+        <div class="card shadow-lg animate-pop">
+            <h1 style="font-family: 'Fredoka One', cursive; color: #1d3557; margin-bottom: 5px;">👑 Pantun Kingdom</h1>
+            <p style="color: #4a5568; margin-top: 0;">Kembara Sastera Digital Murid Tahun 3</p>
+            
+            <div style="margin: 20px 0; text-align: left;">
+                <label style="font-weight: bold; display: block; margin-bottom: 8px;">Masukkan Nama Pendekar:</label>
+                <input type="text" id="player-name" placeholder="Taip nama anda di sini..." style="width: 100%; padding: 12px; border: 3px solid #202040; border-radius: 12px; font-size: 1.1rem;">
+            </div>
+
+            <label style="font-weight: bold; display: block; margin-bottom: 8px; text-align: left;">Pilih Avatar Anda:</label>
+            <div class="avatar-selector">
+                <div class="avatar-option selected" data-avatar="🦸‍♂️">🦸‍♂️<br><small>Wira</small></div>
+                <div class="avatar-option" data-avatar="🧕">🧕<br><small>Srikandi</small></div>
+                <div class="avatar-option" data-avatar="🐱">🐱<br><small>Meow</small></div>
+                <div class="avatar-option" data-avatar="🤖">🤖<br><small>Robo</small></div>
+            </div>
+
+            <button id="btn-start" class="btn btn-primary" style="width: 100%; margin-top: 20px; font-size: 1.2rem;">Mula Mengembara! 🚀</button>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- SCREEN 2: PETA UTAMA KEMBARA (MAP UTAMA)                  -->
+    <!-- ========================================================= -->
+    <div id="map-screen" class="screen hidden">
+        <!-- Bar Info Status Murid -->
+        <div class="status-bar shadow-sm">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span id="display-avatar" style="font-size: 1.8rem;">🦸‍♂️</span>
+                <div>
+                    <strong id="display-name" style="color: #1d3557;">Pendekar</strong><br>
+                    <small id="display-level-name" style="color: #e63946; font-weight: bold;">Tahap 1: Pencari Rima</small>
+                </div>
+            </div>
+            <div style="display: flex; gap: 20px; font-size: 1.1rem; font-weight: bold;">
+                <div>🪙 <span id="player-coins">0</span></div>
+                <div>⭐ <span id="player-xp">0</span> XP</div>
+                <div>❤️ <span id="player-hearts">3</span></div>
+            </div>
+            <button id="btn-reset" class="btn btn-danger" style="padding: 5px 10px; font-size: 0.85rem; box-shadow: 0 3px 0 #202040;">Mula Semula 🔄</button>
+        </div>
+
+        <!-- Grid Peta Zon Aktiviti -->
+        <div id="main-map" style="margin-top: 20px;">
+            <h2 style="font-family: 'Fredoka One', cursive; text-align: center; color: #1d3557; margin-top: 0;">🗺️ Peta Kerajaan Pantun</h2>
+            <p style="text-align: center; color: #6c757d; margin-bottom: 25px;">Selesaikan cabaran mengikut urutan untuk membuka zon seterusnya!</p>
+            
+            <div class="map-grid">
+                <!-- Zon 1 -->
+                <a href="quiz.html" class="map-node" id="node-quiz">
+                    <div class="node-icon">❓</div>
+                    <h3>Zon Kuiz Pantun</h3>
+                    <span class="node-status">Terbuka 🔓</span>
+                </a>
+                <!-- Zon 2 -->
+                <a href="susun.html" class="map-node" id="node-susun" style="pointer-events: none; opacity: 0.5;">
+                    <div class="node-icon">🧩</div>
+                    <h3>Lembah Susun Rangkap</h3>
+                    <span class="node-status">Perlu Level 2 🔒</span>
+                </a>
+                <!-- Zon 3 -->
+                <a href="karaoke.html" class="map-node" id="node-karaoke" style="pointer-events: none; opacity: 0.5;">
+                    <div class="node-icon">🎤</div>
+                    <h3>Studio Lafaz Indah</h3>
+                    <span class="node-status">Perlu Level 3 🔒</span>
+                </a>
+                <!-- Zon 4 -->
+                <a href="escape.html" class="map-node" id="node-escape" style="pointer-events: none; opacity: 0.5;">
+                    <div class="node-icon">🚪</div>
+                    <h3>Escape Room: Istana Hilang</h3>
+                    <span class="node-status">Perlu Level 4 🔒</span>
+                </a>
+                <!-- Zon 5 (Boss) -->
+                <a href="battle.html" class="map-node" id="node-battle" style="pointer-events: none; opacity: 0.5;">
+                    <div class="node-icon">👑</div>
+                    <h3>Boss Level: Raja Pantun</h3>
+                    <span class="node-status">Zon Akhir 🔒</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panggilan Enjin JavaScript Utama -->
+    <script src="script.js"></script>
+</body>
+</html>

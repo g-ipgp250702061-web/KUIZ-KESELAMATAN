@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lembah Susun Rangkap - Pantun Kingdom</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        .susun-container {
+            max-width: 700px;
+            margin: 20px auto;
+        }
+        .pool-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin: 15px 0 5px 0;
+            text-align: left;
+            color: #1d3557;
+        }
+        /* Kotak pilihan baris pantun */
+        .baris-box {
+            background: #f8f9fa;
+            border: 3px solid var(--dark);
+            padding: 12px 20px;
+            border-radius: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            font-size: 1.15rem;
+            font-weight: bold;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .baris-box:hover {
+            background: #e2eafc;
+            transform: translateX(5px);
+        }
+        /* Tapak susunan jawapan */
+        .slot-tapak {
+            background: #e9ecef;
+            border: 3px dashed #6c757d;
+            border-radius: 15px;
+            min-height: 55px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: #495057;
+        }
+        .slot-filled {
+            background: #d8f3dc;
+            border: 3px solid var(--success);
+            color: var(--dark);
+            cursor: pointer;
+        }
+        .hint-text {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="screen susun-container">
+        <!-- Bar Status -->
+        <div class="status-bar shadow-sm">
+            <div><a href="index.html" class="btn btn-sm btn-danger" style="text-decoration:none; box-shadow:none; border-radius:8px;">⬅ Peta</a></div>
+            <div style="font-weight: bold; font-size: 1.1rem;">Tahap: <span id="level-indicator">1/2</span></div>
+            <div style="font-weight: bold; font-size: 1.1rem;">🪙 <span id="susun-coins">0</span></div>
+        </div>
+
+        <!-- Kad Permainan Utama -->
+        <div class="card shadow-lg animate-pop">
+            <h3 style="margin-top: 0; color: #1d3557;">🧩 Susun Baris Pantun</h3>
+            <p class="hint-text">Klik baris di bawah untuk memasukkannya ke dalam kotak susunan jawapan mengikut urutan pantun yang betul.</p>
+
+            <!-- Bahagian Tapak Jawapan Murid -->
+            <div class="pool-title">🎯 Susunan Jawapan Anda:</div>
+            <div id="jawapan-slots">
+                <div class="slot-tapak" data-slot="0">Baris 1 (Pembayang)...</div>
+                <div class="slot-tapak" data-slot="1">Baris 2 (Pembayang)...</div>
+                <div class="slot-tapak" data-slot="2">Baris 3 (Maksud)...</div>
+                <div class="slot-tapak" data-slot="3">Baris 4 (Maksud)...</div>
+            </div>
+
+            <!-- Bahagian Pilihan Baris Berterabur -->
+            <div class="pool-title">📋 Pilihan Baris Pantun (Rawak):</div>
+            <div id="pilihan-pool"></div>
+
+            <div style="margin-top: 25px; display: flex; gap: 15px;">
+                <button id="btn-semak" class="btn btn-primary" style="flex: 1;">Semak Jawapan ✔</button>
+                <button id="btn-padam" class="btn btn-danger" style="box-shadow: 0 5px 0px var(--dark);">Padam Semua 🗑️</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Peringkat Soalan Susun Pantun (Tahun 3)
+        const levels = [
+            {
+                correctOrder: [
+                    "Kalau ada sumur di ladang,",
+                    "Boleh kita menumpang mandi;",
+                    "Kalau ada umur yang panjang,",
+                    "Boleh kita berjumpa lagi."
+                ],
+                scrambled: [
+                    "Boleh kita berjumpa lagi.",
+                    "Kalau ada sumur di ladang,",
+                    "Boleh kita menumpang mandi;",
+                    "Kalau ada umur yang panjang,"
+                ]
+            },
+            {
+                correctOrder: [
+                    "Buah cempedak di luar pagar,",
+                    "Ambil galah tolong jolokkan;",
+                    "Saya budak baru belajar,",
+                    "Kalau salah tolong tunjukkan."
+                ],
+                scrambled: [
+                    "Ambil galah tolong jolokkan;",
+                    "Saya budak baru belajar,",
+                    "Buah cempedak di luar pagar,",
+                    "Kalau salah tolong tunjukkan."
+                ]
+            }
+        ];
+
+        let currentLevelIndex = 0;
+        let userSelection = [];
+        let earnedCoins = 0;
+        let earnedXP = 0;
+        let globalPlayerData = {};
+
+        // Ambil data profil pemain
+        const savedData = localStorage.getItem("pantunKingdomData");
+        if (savedData) {
+            globalPlayerData = JSON.parse(savedData);
+        } else {
+            window.location.href = "index.html";
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadLevel();
+
+            document.getElementById("btn-padam").addEventListener("click", resetSelection);
+            document.getElementById("btn-semak").addEventListener("click", checkAnswer);
+        });
+
+        function loadLevel() {
+            userSelection = [];
+            document.getElementById("level-indicator").innerText = `${currentLevelIndex + 1}/${levels.length}`;
+            resetSlotsVisual();
+
+            const pool = document.getElementById("pilihan-pool");
+            pool.innerHTML = "";
+
+            // Jana pilihan baris secara rawak/terabur
+            levels[currentLevelIndex].scrambled.forEach((text, index) => {
+                const box = document.createElement("div");
+                box.className = "baris-box";
+                box.innerText = `📄 ${text}`;
+                box.setAttribute("data-text", text);
+                box.addEventListener("click", () => selectBaris(box, text));
+                pool.appendChild(box);
+            });
+        }
+
+        function selectBaris(element, text) {
+            if (userSelection.includes(text) || userSelection.length >= 4) return;
+
+            userSelection.push(text);
+            element.style.opacity = "0.4";
+            element.style.pointerEvents = "none";
+
+            updateSlotsDisplay();
+        }
+
+        function updateSlotsDisplay() {
+            const slots = document.querySelectorAll(".slot-tapak");
+            slots.forEach((slot, index) => {
+                if (userSelection[index]) {
+                    slot.innerText = userSelection[index];
+                    slot.classList.add("slot-filled");
+                } else {
+                    if (index === 0 || index === 1) slot.innerText = `Baris ${index + 1} (Pembayang)...`;
+                    if (index === 2 || index === 3) slot.innerText = `Baris ${index + 1} (Maksud)...`;
+                    slot.classList.remove("slot-filled");
+                }
+            });
+        }
+
+        function resetSelection() {
+            userSelection = [];
+            updateSlotsDisplay();
+            const boxes = document.querySelectorAll(".baris-box");
+            boxes.forEach(box => {
+                box.style.opacity = "1";
+                box.style.pointerEvents = "auto";
+            });
+        }
+
+        function resetSlotsVisual() {
+            const slots = document.querySelectorAll(".slot-tapak");
+            slots.forEach((slot, index) => {
+                slot.style.border = "3px dashed #6c757d";
+                slot.style.background = "#e9ecef";
+            });
+        }
+
+        function checkAnswer() {
+            if (userSelection.length < 4) {
+                alert("Sila penuhkan keempat-empat baris pantun terlebih dahulu!");
+                return;
+            }
+
+            const currentLevel = levels[currentLevelIndex];
+            let isCorrect = true;
+            const slots = document.querySelectorAll(".slot-tapak");
+
+            userSelection.forEach((text, index) => {
+                if (text !== currentLevel.correctOrder[index]) {
+                    isCorrect = false;
+                    slots[index].style.border = "3px solid var(--danger)";
+                    slots[index].style.background = "#f8d7da";
+                } else {
+                    slots[index].style.border = "3px solid var(--success)";
+                    slots[index].style.background = "#d4edda";
+                }
+            });
+
+            if (isCorrect) {
+                earnedCoins += 20;
+                earnedXP += 25;
+                document.getElementById("susun-coins").innerText = earnedCoins;
+                
+                setTimeout(() => {
+                    alert("🎉 Hebat! Susunan anda tepat dan indah!");
+                    currentLevelIndex++;
+                    if (currentLevelIndex < levels.length) {
+                        loadLevel();
+                    } else {
+                        finishGame();
+                    }
+                }, 600);
+            } else {
+                alert("❌ Alamak, susunan kurang tepat. Sila semak pembayang (baris 1 & 2) atau maksud (baris 3 & 4). Cuba lagi!");
+                resetSelection();
+            }
+        }
+
+        function finishGame() {
+            globalPlayerData.coins += earnedCoins;
+            globalPlayerData.xp += earnedXP;
+            localStorage.setItem("pantunKingdomData", JSON.stringify(globalPlayerData));
+
+            const container = document.querySelector(".card");
+            container.innerHTML = `
+                <h2 style="font-family:'Fredoka One', cursive; color:var(--success);">🌟 Lembah Selesai! 🌟</h2>
+                <p>Anda pakar menyusun bait sastera warisan!</p>
+                <div style="font-size:1.5rem; margin:20px 0; font-weight:bold;">
+                    🪙 +${earnedCoins} Syiling <br>
+                    ⭐ +${earnedXP} XP
+                </div>
+                <button onclick="window.location.href='index.html'" class="btn btn-primary">Kembali ke Peta 🗺️</button>
+            `;
+        }
+    </script>
+</body>
+</html>

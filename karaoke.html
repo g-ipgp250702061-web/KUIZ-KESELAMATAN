@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Studio Lafaz Indah - Pantun Kingdom</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        .karaoke-container {
+            max-width: 700px;
+            margin: 20px auto;
+        }
+        .jeda-guide {
+            background: #e8f5e9;
+            border: 2px solid var(--success);
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .pantun-karaoke {
+            background: #2b2d42;
+            color: #ffffff;
+            padding: 25px;
+            border-radius: 20px;
+            font-size: 1.5rem;
+            line-height: 2;
+            letter-spacing: 1px;
+            margin-bottom: 25px;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.5);
+            border: 4px solid var(--warning);
+        }
+        .jeda-1 { color: #ffeb3b; font-weight: bold; } /* Hentian sebentar */
+        .jeda-2 { color: #ff5722; font-weight: bold; } /* Hentian penuh */
+        
+        .rec-panel {
+            background: #f8f9fa;
+            border: 3px solid var(--dark);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .status-rec {
+            font-weight: bold;
+            color: var(--danger);
+            animation: blink 1s infinite alternate;
+        }
+        @keyframes blink {
+            0% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+        .audio-playback {
+            margin-top: 15px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="screen karaoke-container">
+        <!-- Bar Status -->
+        <div class="status-bar shadow-sm">
+            <div><a href="index.html" class="btn btn-sm btn-danger" style="text-decoration:none; box-shadow:none; border-radius:8px;">⬅ Peta</a></div>
+            <div style="font-weight: bold; font-size: 1.1rem;">Studio Lafaz Pantun</div>
+            <div style="font-weight: bold; font-size: 1.1rem;">🪙 <span id="rec-coins">0</span></div>
+        </div>
+
+        <!-- Kad Utama -->
+        <div class="card shadow-lg animate-pop">
+            <h3 style="margin-top: 0; color: #1d3557;">🎤 Studio Lafaz Indah</h3>
+            
+            <div class="jeda-guide">
+                <strong>📖 Panduan Jeda & Intonasi:</strong><br>
+                • Tanda <span class="jeda-1">/</span> bermaksud berhenti seketika (ambil nafas pendek).<br>
+                • Tanda <span class="jeda-2">//</span> bermaksud berhenti penuh di akhir baris.
+            </div>
+
+            <!-- Paparan Teks Pantun Berpandu -->
+            <div class="pantun-karaoke">
+                Pucuk pauh <span class="jeda-1">/</span> delima batu <span class="jeda-2">//</span><br>
+                Anak sembilang <span class="jeda-1">/</span> di tapak tangan <span class="jeda-2">//</span><br>
+                Walau jauh <span class="jeda-1">/</span> ribuan batu <span class="jeda-2">//</span><br>
+                Sahabat pihak <span class="jeda-1">/</span> jangan dilupakan <span class="jeda-2">//</span>
+            </div>
+
+            <!-- Panel Kawalan Rakaman -->
+            <div class="rec-panel">
+                <p id="rec-status" style="font-weight:bold; margin-top:0;">Sedia untuk berlatih? Tekan butang rakam di bawah.</p>
+                <div style="display:flex; justify-content:center; gap:15px;">
+                    <button id="btn-start-rec" class="btn btn-danger">🔴 Mulakan Rakaman</button>
+                    <button id="btn-stop-rec" class="btn btn-primary" style="background:#6c757d; color:white;" disabled>⏹️ Hentikan</button>
+                </div>
+                <audio id="audio-play" class="audio-playback hidden" controls></audio>
+            </div>
+
+            <button id="btn-hantar-audio" class="btn btn-primary" style="width:100%; background:var(--success); color:white;" disabled>Hantar & Dapatkan Ganjaran 🎁</button>
+        </div>
+    </div>
+
+    <script>
+        let mediaRecorder;
+        let audioChunks = [];
+        let earnedCoins = 0;
+        let earnedXP = 0;
+        let globalPlayerData = {};
+
+        // Ambil data profil pemain
+        const savedData = localStorage.getItem("pantunKingdomData");
+        if (savedData) {
+            globalPlayerData = JSON.parse(savedData);
+        } else {
+            window.location.href = "index.html";
+        }
+
+        const btnStart = document.getElementById("btn-start-rec");
+        const btnStop = document.getElementById("btn-stop-rec");
+        const btnHantar = document.getElementById("btn-hantar-audio");
+        const recStatus = document.getElementById("rec-status");
+        const audioPlay = document.getElementById("audio-play");
+
+        // Akses Mikrofon & Fungsi Rakaman
+        btnStart.addEventListener("click", async () => {
+            audioChunks = [];
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                
+                mediaRecorder.ondataavailable = event => {
+                    audioChunks.push(event.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                    const audioUrl = URL.createObjectURL(audioBlob);
+                    audioPlay.src = audioUrl;
+                    audioPlay.classList.remove("hidden");
+                    recStatus.innerHTML = "✨ Rakaman siap! Sila dengar semula suara anda sebelum dihantar.";
+                    btnHantar.disabled = false;
+                };
+
+                mediaRecorder.start();
+                recStatus.innerHTML = "<span class='status-rec'>🎙️ RAKAMAN SEDANG BERJALAN...</span><br>Sila lafazkan pantun di atas dengan intonasi yang merdu.";
+                btnStart.disabled = true;
+                btnStop.disabled = false;
+            } catch (err) {
+                alert("Ralat mikrofon: Sila benarkan akses mikrofon pada pelayar anda untuk menggunakan aktiviti ini.");
+            }
+        });
+
+        btnStop.addEventListener("click", () => {
+            mediaRecorder.stop();
+            btnStart.disabled = false;
+            btnStop.disabled = true;
+            btnStart.innerText = "🔄 Rakam Semula";
+        });
+
+        btnHantar.addEventListener("click", () => {
+            earnedCoins += 30;
+            earnedXP += 40;
+            
+            globalPlayerData.coins += earnedCoins;
+            globalPlayerData.xp += earnedXP;
+            localStorage.setItem("pantunKingdomData", JSON.stringify(globalPlayerData));
+
+            const container = document.querySelector(".card");
+            container.innerHTML = `
+                <h2 style="font-family:'Fredoka One', cursive; color:var(--success);">🎉 Syabas Pendekar Seni! 🎉</h2>
+                <p>Lafazan yang sangat merdu, penuh intonasi, dan menepati jeda tradisional!</p>
+                <div style="font-size:1.5rem; margin:20px 0; font-weight:bold;">
+                    🪙 +${earnedCoins} Syiling <br>
+                    ⭐ +${earnedXP} XP
+                </div>
+                <button onclick="window.location.href='index.html'" class="btn btn-primary">Kembali ke Peta 🗺️</button>
+            `;
+        });
+    </script>
+</body>
+</html>

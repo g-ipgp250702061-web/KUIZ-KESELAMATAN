@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zon Kuiz Pantun - Pantun Kingdom</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        .quiz-container {
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .option-btn {
+            background: white;
+            text-align: left;
+            padding: 15px;
+            font-size: 1.05rem;
+        }
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: bold;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px dashed #cbd5e1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Bekas Video Latar Belakang (Mengekalkan estetik yang sama) -->
+    <div class="background-container">
+        <video autoplay loop muted playsinline id="bg-video">
+            <source src="background.mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <div class="screen quiz-container">
+        <!-- Bar Status Atas -->
+        <div class="status-bar shadow-sm">
+            <div><a href="index.html" class="btn btn-danger" style="padding: 5px 12px; font-size: 0.9rem; text-decoration: none;">⬅ Keluar</a></div>
+            <div style="font-weight: bold;">Soalan: <span id="progress-num">1</span>/3</div>
+            <div style="font-weight: bold; color: #ffbe0b;">⭐ +<span id="earned-xp">0</span> XP</div>
+        </div>
+
+        <!-- Kad Kuiz Utama -->
+        <div class="card shadow-lg animate-pop" id="quiz-box">
+            <h2 style="margin-top:0; color: #4cc9f0; font-family:'Fredoka One', cursive;">❓ Zon Kuiz Pantun</h2>
+            <p style="color: #64748b;">Pilih maksud atau jawapan yang paling tepat untuk pantun di bawah.</p>
+            
+            <!-- Bahagian Paparan Soalan -->
+            <div id="question-box" class="question-text">
+                Memuatkan soalan...
+            </div>
+
+            <!-- Bahagian Pilihan Jawapan -->
+            <div id="options-box" class="options-grid"></div>
+        </div>
+    </div>
+
+    <script>
+        // Data Soalan Tahun 3 (Tema: Maksud & Rima Pantun)
+        const quizData = [
+            {
+                question: "Pilih maksud bagi pembayang pantun ini:\n\n\"Tuang air ke dalam cawan,\nBasuh kain di dalam baldi;\"",
+                options: [
+                    "Ia hanyalah barisan pembayang untuk menyediakan rima akhir pantun.",
+                    "Ia menyuruh kita rajin membasuh kain dan minum air cawan.",
+                    "Ia bermaksud kita perlu sentiasa membantu ibu di rumah.",
+                    "Ia bermaksud air cawan itu rasanya sangat manis."
+                ],
+                correct: 0
+            },
+            {
+                question: "\"Pulau Pandan jauh ke tengah,\nGunung Daik bercabang tiga;\nHancur badan dikandung tanah,\nBudi yang baik dikenang juga.\"\n\nApakah MAKSUD atau pengajaran utama bagi pantun di atas?",
+                options: [
+                    "Kita tidak patut pergi ke Pulau Pandan kerana terlalu jauh.",
+                    "Amalan berbudi bahasa dan berbuat baik akan sentiasa diingati walaupun kita sudah tiada.",
+                    "Badan manusia akan hancur apabila dikebumikan di dalam tanah.",
+                    "Kita mesti mendaki Gunung Daik yang mempunyai tiga cabang."
+                ],
+                correct: 1
+            },
+            {
+                question: "Sistem rima akhir yang betul bagi sebuah pantun empat kerat yang sempurna ialah...",
+                options: [
+                    "Rima akhir berformat A-A-A-A (Semua bunyi hujung sama)",
+                    "Rima akhir berformat A-B-B-A (Baris 2 dan 3 sama)",
+                    "Rima akhir berformat A-B-A-B (Baris 1 sama dengan 3, Baris 2 sama dengan 4)",
+                    "Rima akhir bebas (Tiada bunyi rima yang terikat)"
+                ],
+                correct: 2
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let accumulatedXP = 0;
+        let globalPlayerData = {};
+
+        // 1. Dapatkan data utama dari localStorage semasa skrin dibuka
+        document.addEventListener("DOMContentLoaded", () => {
+            const savedData = localStorage.getItem("pantunKingdomData");
+            if (savedData) {
+                globalPlayerData = JSON.parse(savedData);
+            } else {
+                // Jika murid lompat terus tanpa isi nama, hantar balik ke menu utama
+                window.location.href = "index.html";
+            }
+            loadQuestion();
+        });
+
+        function loadQuestion() {
+            if (currentQuestionIndex >= quizData.length) {
+                tamatKuiz();
+                return;
+            }
+
+            // Kemas kini nombor progress
+            document.getElementById("progress-num").innerText = currentQuestionIndex + 1;
+            
+            const currentQuiz = quizData[currentQuestionIndex];
+            
+            // Formatkan teks soalan supaya baris baharu (\n) berfungsi dengan cantik
+            document.getElementById("question-box").innerText = currentQuiz.question;
+
+            const optionsContainer = document.getElementById("options-box");
+            optionsContainer.innerHTML = "";
+
+            // Bina butang pilihan jawapan secara dinamik
+            currentQuiz.options.forEach((optionText, index) => {
+                const btn = document.createElement("button");
+                btn.className = "btn option-btn";
+                btn.innerText = `${index + 1}. ${optionText}`;
+                btn.addEventListener("click", () => semakJawapan(index));
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function semakJawapan(selectedIndex) {
+            const currentQuiz = quizData[currentQuestionIndex];
+            
+            if (selectedIndex === currentQuiz.correct) {
+                alert("🎉 Bijak! Jawapan anda betul.");
+                accumulatedXP += 40; // Beri 40 XP untuk setiap jawapan betul
+                document.getElementById("earned-xp").innerText = accumulatedXP;
+            } else {
+                alert("❌ Alamak, kurang tepat! Cuba perhatikan rima atau maksud pantun semula.");
+            }
+
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        // 2. FUNGSI KRITIKAL: Simpan data dan naikkan tahap ke Level 2
+        function tamatKuiz() {
+            // Tambahkan XP yang dikumpul ke dalam data asal pemain
+            globalPlayerData.xp += accumulatedXP;
+            globalPlayerData.coins += 30; // Bonus syiling tambahan
+
+            // Simpan data baharu yang telah dikemas kini ke dalam storan kekal pelayar
+            localStorage.setItem("pantunKingdomData", JSON.stringify(globalPlayerData));
+
+            // Tukar kandungan kad kuiz kepada skrin kejayaan
+            const quizBox = document.getElementById("quiz-box");
+            quizBox.innerHTML = `
+                <h2 style="font-family:'Fredoka One', cursive; color:#2ec4b6;">🎉 ZON 1 SELESAI!</h2>
+                <p>Syabas Pendekar! Anda telah berjaya menamatkan cabaran di Zon Kuiz Pantun.</p>
+                
+                <div style="background:#f1f5f9; padding:15px; border-radius:16px; margin:20px 0; border:3px solid var(--dark);">
+                    <div style="font-size:1.3rem; font-weight:bold; color:var(--success);">🌟 +${accumulatedXP} XP Diterima</div>
+                    <div style="font-size:1.3rem; font-weight:bold; color:var(--warning); margin-top:5px;">🪙 +30 Syiling Emas</div>
+                </div>
+
+                <p style="font-size:0.95rem; color:#64748b;">Mata XP anda kini mencukupi untuk membuka cabaran di peringkat seterusnya!</p>
+                <button onclick="window.location.href='index.html'" class="btn btn-primary" style="width:100%; margin-top:10px; font-size:1.1rem;">Kembali ke Peta 🗺️</button>
+            `;
+        }
+    </script>
+</body>
+</html>
